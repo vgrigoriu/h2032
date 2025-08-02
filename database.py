@@ -62,3 +62,13 @@ def create_and_seed_database():
     
     conn.commit()
     conn.close()
+
+
+def get_albums():
+    """Get all albums from the database."""
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute('SELECT number, title FROM albums ORDER BY number')
+    albums = cursor.fetchall()
+    conn.close()
+    return albums
