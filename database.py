@@ -63,12 +63,21 @@ def create_and_seed_database():
         conn.commit()
 
 
-def get_albums(number=None):
+def get_albums(number=None, symphony=None):
     """Get albums from the database with optional filtering."""
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.cursor()
 
-        if number is not None:
+        if symphony is not None:
+            # Find album containing the given symphony
+            cursor.execute('''
+                SELECT DISTINCT a.number, a.title
+                FROM albums a
+                JOIN symphonies s ON a.number = s.album
+                WHERE s.number = ?
+                ORDER BY a.number
+            ''', (symphony,))
+        elif number is not None:
             cursor.execute('SELECT number, title FROM albums WHERE number = ? ORDER BY number', (number,))
         else:
             cursor.execute('SELECT number, title FROM albums ORDER BY number')

@@ -7,7 +7,17 @@ from database import init_database, get_albums, get_symphonies
 def list_albums(args):
     """List albums."""
     number_filter = getattr(args, 'number', None)
-    albums = get_albums(number=number_filter)
+    symphony_filter = getattr(args, 'symphony', None)
+    albums = get_albums(number=number_filter, symphony=symphony_filter)
+
+    if not albums:
+        if number_filter is not None:
+            print(f"No album found with number {number_filter}.")
+        elif symphony_filter is not None:
+            print(f"No album found containing symphony {symphony_filter}.")
+        else:
+            print("No albums found.")
+        return
 
     for number, title in albums:
         if title:
@@ -43,13 +53,17 @@ def main():
 
     # Albums subcommand
     albums_parser = subparsers.add_parser('albums', aliases=['a'], help='Album operations')
-    albums_parser.add_argument('--number', '-n', type=int, help='List only the album with the given number')
+    albums_filter_group = albums_parser.add_mutually_exclusive_group()
+    albums_filter_group.add_argument('--number', '-n', type=int, help='List only the album with the given number')
+    albums_filter_group.add_argument('--symphony', '-s', type=int, help='List only the album containing the given symphony')
     albums_parser.set_defaults(func=list_albums)  # Default to list when no verb specified
     albums_subparsers = albums_parser.add_subparsers(dest='verb', help='Album actions')
 
     # Albums list subcommand
     albums_list_parser = albums_subparsers.add_parser('list', aliases=['l'], help='List albums')
-    albums_list_parser.add_argument('--number', '-n', type=int, help='List only the album with the given number')
+    albums_list_filter_group = albums_list_parser.add_mutually_exclusive_group()
+    albums_list_filter_group.add_argument('--number', '-n', type=int, help='List only the album with the given number')
+    albums_list_filter_group.add_argument('--symphony', '-s', type=int, help='List only the album containing the given symphony')
     albums_list_parser.set_defaults(func=list_albums)
 
     # Symphonies subcommand
