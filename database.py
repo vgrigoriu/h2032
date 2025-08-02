@@ -64,11 +64,16 @@ def create_and_seed_database():
     conn.close()
 
 
-def get_albums():
-    """Get all albums from the database."""
+def get_albums(number=None):
+    """Get albums from the database with optional filtering."""
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute('SELECT number, title FROM albums ORDER BY number')
+
+    if number is not None:
+        cursor.execute('SELECT number, title FROM albums WHERE number = ? ORDER BY number', (number,))
+    else:
+        cursor.execute('SELECT number, title FROM albums ORDER BY number')
+
     albums = cursor.fetchall()
     conn.close()
     return albums
